@@ -225,7 +225,7 @@ public final class TileSession {
             case RSP_TKA: return sub == 0x03 ? List.of(new TileEvent.Write(send(CMD_TKA, new byte[] {0x03}))) : List.of();
             case RSP_SONG: return song(sub);
             case RSP_TDT: return tdt(body);
-            case RSP_ERROR: return List.of(new TileEvent.Progress("Tile reported: " + errorText(body)));
+            case RSP_ERROR: return setupStepRejected("Tile reported: " + errorText(body));
             case RSP_CLOSE_CHANNEL: return fail("Tile closed the channel: " + closeReason(sub));
             default: return List.of();
         }
@@ -299,6 +299,23 @@ public final class TileSession {
         return out;
     }
 
+    /**
+     * The tile refused an optional setup step (diagnostics, connection parameters,
+     * song map…). None of them is needed to ring, so carry on instead of stalling.
+     */
+    private List<TileEvent> setupStepRejected(String why) {
+        List<TileEvent> out = new ArrayList<>();
+        out.add(new TileEvent.Progress(why));
+        if (state != State.SETUP) return out;
+        if (awaitingSongMap) {
+            awaitingSongMap = false;
+            out.addAll(becomeReady());
+        } else {
+            out.addAll(finishSetup());
+        }
+        return out;
+    }
+
     private List<TileEvent> becomeReady() {
         setupDone = true;
         state = State.READY;
@@ -313,7 +330,10 @@ public final class TileSession {
         switch (sub) {
             case SONG_PLAY: return List.of(TileEvent.Simple.RING_STARTED);
             case SONG_STOP: return List.of(TileEvent.Simple.RING_STOPPED);
-            case 0x20: return List.of(new TileEvent.Progress("Tile rejected the sound command"));
+            case 0x20:
+                return state == State.SETUP
+                        ? setupStepRejected("Tile rejected the song-map request")
+                        : List.of(new TileEvent.Progress("Tile rejected the sound command"));
             default: return List.of();
         }
     }
