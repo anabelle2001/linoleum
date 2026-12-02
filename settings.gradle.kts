@@ -22,7 +22,7 @@ include(":core", ":gtk")
 val androidSdk = System.getenv("ANDROID_HOME") ?: System.getenv("ANDROID_SDK_ROOT")
     ?: file("local.properties").takeIf { it.exists() }?.readLines()
         ?.firstOrNull { it.startsWith("sdk.dir=") }?.substringAfter("=")
-if (androidSdk != null && file(androidSdk).isDirectory) {
+if (androidSdk != null && file(androidSdk).isDirectory && file("android/build.gradle.kts").exists()) {
     include(":android")
 } else {
     logger.lifecycle("Android SDK not found (ANDROID_HOME / local.properties): skipping :android")
