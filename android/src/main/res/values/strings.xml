@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="add_tile">Add tile</string>
+    <string name="ring">Ring</string>
+    <string name="stop">Stop</string>
+    <string name="more">More options</string>
+    <string name="empty">No tiles yet.\n\nOn your computer, open Linoleum, pick a tile and show its QR code. Scan it with any QR scanner and paste the text here with \"Add tile\".</string>
+    <string name="paste_hint">Paste text from a Linoleum QR code</string>
+    <string name="qr_description">QR code containing this tile</string>
+    <string name="qr_warning">Contains this tile\'s secret key: anyone who scans it can ring and track this tile.</string>
+    <string name="share">Share as QR code</string>
+    <string name="rename">Rename</string>
+    <string name="remove">Remove</string>
+    <string name="cancel">Cancel</string>
+    <string name="add">Add</string>
+    <string name="copy_text">Copy text</string>
+    <string name="need_permission">Linoleum needs the Nearby devices permission to find and ring your tiles.</string>
+    <string name="bluetooth_off">Bluetooth is off.</string>
+</resources>
