@@ -10,3 +10,5 @@ captures/
 # never commit real tile secrets
 tiles.json
 *.linoleum.json
+__pycache__/
+*.pyc
