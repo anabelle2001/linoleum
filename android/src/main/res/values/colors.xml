@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="linoleum_green">#26A269</color>
+    <color name="linoleum_green_dark">#1C7A4F</color>
+    <color name="linoleum_green_light">#57E389</color>
+    <color name="tracker_white">#F6F5F4</color>
+    <color name="tracker_shadow">#C0BFBC</color>
+</resources>
