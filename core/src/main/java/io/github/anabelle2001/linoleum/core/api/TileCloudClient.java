@@ -147,15 +147,16 @@ public final class TileCloudClient {
                 java.util.Arrays.fill(body, (byte) 0);
             }
             int status = c.getResponseCode();
-            List<String> setCookies = c.getHeaderFields().get("Set-Cookie");
-            if (setCookies != null) {
-                StringBuilder sb = new StringBuilder(cookie);
-                for (String sc : setCookies) {
+            StringBuilder sb = new StringBuilder(cookie);
+            for (Map.Entry<String, List<String>> h : c.getHeaderFields().entrySet()) {
+                // Header names are case-insensitive (HTTP/2 servers send them lower-case).
+                if (h.getKey() == null || !h.getKey().equalsIgnoreCase("Set-Cookie")) continue;
+                for (String sc : h.getValue()) {
                     if (sb.length() > 0) sb.append("; ");
                     sb.append(sc.split(";", 2)[0]);
                 }
-                cookie = sb.toString();
             }
+            cookie = sb.toString();
             if (status / 100 != 2) throw new HttpStatusException(status, path.split("/")[0]);
             try (InputStream in = c.getInputStream()) {
                 return Json.parse(new String(readAll(in), StandardCharsets.UTF_8));

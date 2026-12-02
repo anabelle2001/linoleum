@@ -82,6 +82,17 @@ class TileSessionTest {
     }
 
     @Test
+    void rejectedOptionalSetupStepsDoNotBlockRinging() {
+        FakeTile tile = new FakeTile(KEY, unhex("2dde2213"));
+        tile.rejectSongMap = true;
+        tile.rejectTcu = true;
+        TileSession s = new TileSession(KEY, null, RAND_A, TOKEN, () -> 0);
+        List<TileEvent> all = tile.run(s, s.start());
+        assertEquals(TileSession.State.READY, s.state(), all.toString());
+        assertTrue(tile.run(s, s.ring(TileSession.Strength.LOW, 5)).contains(TileEvent.Simple.RING_STARTED));
+    }
+
+    @Test
     void wrongKeyIsReported() {
         FakeTile tile = new FakeTile(KEY, unhex("2dde2213"));
         byte[] wrong = KEY.clone();
