@@ -119,6 +119,9 @@ def main() -> int:
             print(f"  skip {tid}: no auth key returned")
             continue
         key = base64.b64decode(key_b64)
+        if len(key) != 16:
+            print(f"  skip {tid}: auth key is {len(key)} bytes, expected 16")
+            continue
         fw = r.get("firmware") or {}
         tdt = base64.b64decode(fw["expected_tdt_cmd_config"]) if fw.get("expected_tdt_cmd_config") else None
         name = r.get("name") or tid
@@ -126,24 +129,43 @@ def main() -> int:
         found.append((name, tid, key, tdt, model, r.get("firmware_version")))
         dead = " (marked dead)" if r.get("is_dead") else ""
         print(f"  {len(found)}. {name}  id={tid}  model={model}  fw={r.get('firmware_version')}"
-              f"  key={'OK' if len(key) == 16 else f'unexpected {len(key)} bytes'}{dead}")
+              f"  key=OK{dead}")
 
     if not found:
         print("\nNo tiles with auth keys found.")
         return 1
 
-    picks = input(f"\nWhich tiles to save? (e.g. 1,3 — Enter for all) ").strip()
-    chosen = found if not picks else [found[int(i) - 1] for i in picks.replace(" ", "").split(",") if i]
+    while True:
+        picks = input("\nWhich tiles to save? (e.g. 1,3 — Enter for all) ").strip()
+        if not picks:
+            chosen = found
+            break
+        try:
+            nums = [int(i) for i in picks.replace(" ", "").split(",") if i]
+        except ValueError:
+            nums = []
+        if nums and all(1 <= n <= len(found) for n in nums):
+            chosen = [found[n - 1] for n in dict.fromkeys(nums)]
+            break
+        print(f"Please enter numbers between 1 and {len(found)}, separated by commas.")
 
     OUT.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
     existing = OUT.read_text().splitlines() if OUT.exists() else []
     new_ids = {t[1].lower() for t in chosen}
     kept = [l for l in existing if line_id(l) not in new_ids]
     lines = kept + [to_line(*t) for t in chosen]
-    fd = os.open(OUT, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-    with os.fdopen(fd, "w") as f:
-        f.write("\n".join(lines) + "\n")
-    os.chmod(OUT, 0o600)
+    # Write a private temp file, then atomically replace: secrets are never readable by others,
+    # even if tiles.txt already existed with looser permissions or the write fails half-way.
+    tmp = OUT.with_name(f".{OUT.name}.{os.getpid()}.tmp")
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    try:
+        os.fchmod(fd, 0o600)
+        with os.fdopen(fd, "w") as f:
+            f.write("\n".join(lines) + "\n")
+        os.replace(tmp, OUT)
+    finally:
+        if tmp.exists():
+            tmp.unlink()
 
     print(f"\nSaved {len(chosen)} tile(s) to {OUT} (readable only by you).")
     print("These lines contain secret keys — treat the file like a password.")
