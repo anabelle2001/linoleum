@@ -26,6 +26,27 @@ directly, entirely offline ([ADR-0002](docs/decisions/0002-offline-first-no-tile
   it with any QR scanner app and paste the text into *Add tile from text*.
   The QR code contains the tile's secret — treat it like a password.
 
+## Desktop app
+
+<p><img src="docs/screenshots/gtk-main.png" width="300" alt="Tile list"> <img src="docs/screenshots/gtk-share.png" width="270" alt="Sharing a tile as a QR code"></p>
+
+For testing with real tiles there is also a command-line mode:
+
+```bash
+linoleum scan              # list nearby Tile advertisements and which saved tile they are
+linoleum ring Keys         # connect, authenticate and ring (by name or tile id)
+LINOLEUM_DEBUG=1 linoleum ring Keys   # print every protocol message (never the key)
+```
+
+## Getting your tiles' keys
+
+Run the one-time wizard (needs [uv](https://docs.astral.sh/uv/)); it saves to
+`~/.local/share/linoleum/tiles.txt`:
+
+```bash
+uv run tools/tile-keys-wizard.py
+```
+
 ## Building
 
 Requirements: JDK 25, GTK 4 (`libgtk-4-1`), BlueZ. For Android: an Android SDK

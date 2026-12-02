@@ -20,3 +20,18 @@ application {
     applicationName = "linoleum"
     applicationDefaultJvmArgs = listOf("--enable-native-access=ALL-UNNAMED")
 }
+
+// Ship the icons inside the jar; Main registers them with the icon theme at startup.
+tasks.processResources {
+    from(rootProject.file("data/icons")) { into("io/github/anabelle2001/linoleum/gtk/icons") }
+}
+
+// Install the icon and desktop file alongside the start scripts.
+distributions {
+    main {
+        contents {
+            from(rootProject.file("data/icons")) { into("share/icons") }
+            from(rootProject.file("data/io.github.anabelle2001.Linoleum.desktop")) { into("share/applications") }
+        }
+    }
+}
