@@ -22,6 +22,7 @@ final class FakeTile {
     private final int cid = 2;
     private long nonceA, nonceT;
     byte[] lastCommand;
+    boolean rejectSongMap, rejectTcu;
 
     FakeTile(byte[] authKey, byte[] features) {
         this.authKey = authKey;
@@ -99,11 +100,13 @@ final class FakeTile {
                         Bytes.slice(features, 3, features.length))));
             case 0x0A: return List.of(channelFrame(unhex("0c02aaaa")), channelFrame(unhex("0c01bbbb")));
             case 0x07: return List.of(channelFrame(unhex("0902800c")));
-            case 0x0C: return List.of(channelFrame(unhex("0e032001300104005802")));
+            case 0x0C:
+                // TOA_RSP_ERROR "unsupported" when rejecting, as real tiles do for unknown requests.
+                return List.of(channelFrame(rejectTcu ? unhex("0502") : unhex("0e032001300104005802")));
             case 0x04: return List.of(channelFrame(unhex("06010c552332")));
             case 0x05:
                 switch (msg[1]) {
-                    case 0x06: return List.of(channelFrame(unhex("070701")));
+                    case 0x06: return List.of(channelFrame(rejectSongMap ? unhex("072001") : unhex("070701")));
                     case 0x02: return List.of(channelFrame(unhex("0702")));
                     case 0x03: return List.of(channelFrame(unhex("0703")));
                     default: return List.of();

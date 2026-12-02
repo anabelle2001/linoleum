@@ -39,6 +39,12 @@ class TileTextStoreMatcherTest {
     }
 
     @Test
+    void keepsPlusInStandardBase64() {
+        Tile t = TileText.decode("linoleum:tile?v=1&id=0123456789abcdef&key=+wAAAAAAAAAAAAAAAAAAAA==");
+        assertEquals((byte) 0xfb, t.authKey()[0]);
+    }
+
+    @Test
     void rejectsBadText() {
         assertThrows(IllegalArgumentException.class, () -> TileText.decode("hello"));
         assertThrows(IllegalArgumentException.class, () -> TileText.decode("linoleum:tile?v=1&id=0123456789abcdef&key=AAEC"));

@@ -100,8 +100,6 @@ public final class TileText {
             if (c == '%' && i + 2 < s.length()) {
                 out.write(Integer.parseInt(s.substring(i + 1, i + 3), 16));
                 i += 2;
-            } else if (c == '+') {
-                out.write(' ');
             } else {
                 byte[] b = String.valueOf(c).getBytes(StandardCharsets.UTF_8);
                 out.write(b, 0, b.length);
