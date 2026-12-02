@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=Linoleum
+Comment=Find and ring your Tile trackers, offline
+Exec=linoleum
+Icon=io.github.anabelle2001.Linoleum
+Terminal=false
+Type=Application
+Categories=Utility;GTK;
+Keywords=tile;tracker;bluetooth;find;
+StartupNotify=true
